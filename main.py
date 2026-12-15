@@ -18,7 +18,7 @@ def main():
                 alarm.update_alarm()
                 alarm.stop_alarm()
                 status = "ON" if alarm.alarm_on else "OFF"
-                print(f"Alarm status: {status}")
+                print(f"Alarm stus: {status}")
 
                 #########################################
             except ProximityCollisionAlarmError as e:
