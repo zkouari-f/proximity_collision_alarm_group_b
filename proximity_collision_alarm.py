@@ -1,5 +1,4 @@
 import time
-from typing import Optional
 
 try:
     import RPi.GPIO as GPIO
@@ -30,25 +29,22 @@ class ProximityCollisionAlarm:
         self.buzzer_pin = buzzer_pin
         self.button_pin = button_pin
         self.alarm_on: bool = False
-        self.last_distance: Optional[float] = None
 
         GPIO.setmode(GPIO.BOARD)
 
-        # Functional Block #1: Ultrasonic distance sensor setup
+        # Functional Block #1: Ultrasonic distance sensor
         GPIO.setup(self.trigger_pin, GPIO.OUT)
         GPIO.output(self.trigger_pin, GPIO.LOW)
         GPIO.setup(self.echo_pin, GPIO.IN)
 
-        # Functional Block #2: Active buzzer setup (starts silent)
+        # Functional Block #2: Active buzzer (starts silent)
         GPIO.setup(self.buzzer_pin, GPIO.OUT)
         GPIO.output(self.buzzer_pin, GPIO.LOW)
 
-        # Functional Block #4: Silence pushbutton setup (internal pull-down resistor)
+        # Functional Block #4: Silence pushbutton with internal pull-down resistor
         GPIO.setup(self.button_pin, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
-    # Functional Block #1 – Measure Obstacle Distance
     def get_distance(self) -> float:
-        """Measure the distance (in cm) to the nearest obstacle in [2.0, 400.0] cm."""
         GPIO.output(self.trigger_pin, GPIO.HIGH)
         time.sleep(0.00001)  # 10 us trigger pulse
         GPIO.output(self.trigger_pin, GPIO.LOW)
@@ -78,7 +74,6 @@ class ProximityCollisionAlarm:
 
         return float(distance)
 
-    # Functional Block #2 – Control the Alarm Buzzer
     def set_buzzer(self, state: bool) -> None:
         """Turn the alarm buzzer on (True) or off (False) and keep alarm_on in sync."""
         if not isinstance(state, bool):
@@ -87,23 +82,19 @@ class ProximityCollisionAlarm:
         GPIO.output(self.buzzer_pin, GPIO.HIGH if state else GPIO.LOW)
         self.alarm_on = state
 
-    # Functional Block #3 – Automatically Update the Collision Alarm
     def update_alarm(self) -> None:
         """Measure obstacle distance and update the alarm buzzer state."""
         distance = self.get_distance()
-        self.last_distance = distance
         if distance < self.ALARM_THRESHOLD_CM:
             self.set_buzzer(True)
         else:
             self.set_buzzer(False)
 
-    # Functional Block #4 – Silence the Collision Alarm
     def stop_alarm(self) -> None:
         """Silence the alarm buzzer if the pushbutton is pressed."""
         if GPIO.input(self.button_pin) == GPIO.HIGH:
             self.set_buzzer(False)
 
-    # Functional Blocks #1 & #2 – Resource Cleanup
     def cleanup(self) -> None:
         """Silence the buzzer and release all GPIO resources."""
         self.set_buzzer(False)
