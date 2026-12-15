@@ -15,11 +15,13 @@ def main():
     try:
         while True:
             try:
+                #########################################
                 alarm.update_alarm()
                 alarm.stop_alarm()
+                time.sleep(0.06)
+                distance = alarm.get_distance()
                 status = "ON" if alarm.alarm_on else "OFF"
-                print(f"Alarm stus: {status}")
-
+                print(f"Distance: {distance:.2f} cm | Alarm status: {status}")
                 #########################################
             except ProximityCollisionAlarmError as e:
                 print(f"[FAULT] {e}")
