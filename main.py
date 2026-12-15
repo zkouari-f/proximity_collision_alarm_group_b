@@ -30,7 +30,7 @@ def main():
 
                 print(
                     f"Distance: {distance:.2f} cm | "
-                    f"Alarm status: {status}"
+                    f"Alayrm status: {status}"
                 )
 
                 time.sleep(0.06)
